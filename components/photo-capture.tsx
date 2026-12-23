@@ -1,8 +1,9 @@
 // components/photo-capture.tsx
 
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { useRef, useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, AppState, Image, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { showAlert } from "../services/alert";
 
 interface PhotoCaptureProps {
@@ -13,10 +14,49 @@ interface PhotoCaptureProps {
 export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
     // The standard permission hook pattern: [status, requestFunction].
     // permission is null for a moment while the OS is being asked.
-    const [permission, requestPermission] = useCameraPermissions();
+    const [permission, requestPermission, getPermission] = useCameraPermissions();
     const cameraRef = useRef<CameraView>(null);
     const [cameraOpen, setCameraOpen] = useState(false);
     const [isTaking, setIsTaking] = useState(false);
+
+    // Denied for good: the OS will not show its dialog again.
+    // Browsers have no settings page an app can open, so this is phones only.
+    const blocked = Platform.OS !== "web" && !!permission && !permission.granted && !permission.canAskAgain;
+
+    // Read the permission again when the user comes back from Settings
+    useEffect(() => {
+        const subscription = AppState.addEventListener("change", (state) => {
+            if (state === "active") getPermission();
+        });
+        return () => subscription.remove();
+    }, [getPermission]);
+
+    const chooseFromLibrary = async () => {
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ["images"],
+                allowsEditing: true,
+                aspect: [1, 1],
+                quality: 0.2,
+                base64: true,
+            });
+            if (result.canceled) return;
+            const asset = result.assets[0];
+            if (!asset.base64) {
+                showAlert("Error", "Could not read that picture. Please choose another.");
+                return;
+            }
+            // Stay under the server's 5mb request limit
+            if (asset.base64.length > 4_500_000) {
+                showAlert("Picture too large", "Please choose a smaller picture.");
+                return;
+            }
+            setCameraOpen(false);
+            onChange(`data:${asset.mimeType ?? "image/jpeg"};base64,${asset.base64}`);
+        } catch {
+            showAlert("Error", "Could not open the photo library.");
+        }
+    };
 
     const openCamera = async () => {
         // 1) Already granted: open the camera straight away
@@ -89,6 +129,9 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
                     <Pressable style={[styles.button, styles.primary]} onPress={openCamera}>
                         <Text style={styles.primaryText}>{value ? "Retake Photo" : "Take Photo"}</Text>
                     </Pressable>
+                    <Pressable style={[styles.button, styles.secondary]} onPress={chooseFromLibrary}>
+                        <Text style={styles.secondaryText}>Choose from Library</Text>
+                    </Pressable>
                     {value && (
                         <Pressable style={[styles.button, styles.secondary]} onPress={() => onChange(null)}>
                             <Text style={styles.secondaryText}>Remove</Text>
@@ -96,6 +139,14 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
                     )}
                 </View>
             </View>
+            {blocked && (
+                <View style={styles.blocked}>
+                    <Text style={styles.placeholderText}>Camera access is turned off for this app.</Text>
+                    <Pressable style={[styles.button, styles.primary]} onPress={() => Linking.openSettings()}>
+                        <Text style={styles.primaryText}>Open Settings</Text>
+                    </Pressable>
+                </View>
+            )}
         </View>
     );
 }
@@ -109,6 +160,7 @@ const styles = StyleSheet.create({
     preview: { width: 88, height: 88, borderRadius: 44 },
     placeholder: { backgroundColor: "#E2E8F0", alignItems: "center", justifyContent: "center" },
     placeholderText: { fontSize: 11, color: "#64748B" },
+    blocked: { marginTop: 12, gap: 8 },
     button: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, alignItems: "center" },
     primary: { backgroundColor: "#0D9488" },
     primaryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },

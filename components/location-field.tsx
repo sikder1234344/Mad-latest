@@ -5,9 +5,15 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { showAlert } from "../services/alert";
 
+export interface LocationValue {
+    label: string;
+    latitude: number;
+    longitude: number;
+}
+
 interface LocationFieldProps {
     value: string; // e.g. "Dhaka, Bangladesh" (empty until detected)
-    onChange: (location: string) => void;
+    onChange: (location: LocationValue) => void;
 }
 
 export default function LocationField({ value, onChange }: LocationFieldProps) {
@@ -45,7 +51,7 @@ export default function LocationField({ value, onChange }: LocationFieldProps) {
             } catch {
                 // Reverse geocoding is not available in the web browser
             }
-            onChange(label);
+            onChange({ label, latitude, longitude });
         } catch {
             showAlert("Error", "Could not get your location. Is location turned on?");
         } finally {

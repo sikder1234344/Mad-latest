@@ -1,6 +1,6 @@
 // components/student-detail.tsx
 
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
 import { api } from "../services/api";
@@ -43,12 +43,29 @@ export default function StudentDetail({ student }: StudentDetailProps) {
         ]);
     };
 
+    const { latitude, longitude } = student;
+    // Compare with undefined: 0 is a valid coordinate
+    const hasCoordinates = latitude !== undefined && longitude !== undefined;
+
+    const openInMaps = async () => {
+        try {
+            await Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`);
+        } catch {
+            showAlert("Error", "Could not open the map.");
+        }
+    };
+
     return (
         <View style={styles.card}>
             {/* Header row: name + department */}
             <Text style={styles.name}>{student.name}</Text>
             <Text style={styles.department}>{student.department}</Text>
             {student.location ? <Text style={styles.location}>📍 {student.location}</Text> : null}
+            {hasCoordinates && (
+                <Pressable style={styles.mapButton} onPress={openInMaps}>
+                    <Text style={styles.mapText}>Open in Maps</Text>
+                </Pressable>
+            )}
             <Text style={styles.idBadge}>ID: {student.studentId}</Text>
 
             <View style={styles.divider} />
@@ -99,6 +116,8 @@ const styles = StyleSheet.create({
         marginBottom: 6,
     },
     location: { fontSize: 13, color: "#64748B", marginTop: 4 },
+    mapButton: { alignSelf: "flex-start", backgroundColor: "#0D9488", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, marginVertical: 6 },
+    mapText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
     idBadge: {
         fontSize: 11,
         color: "#0D9488",

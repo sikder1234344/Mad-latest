@@ -3,7 +3,7 @@ const express = require("express");
 const cors = require("cors");
 
 const app = express();
-app.use(express.json()); // parse incoming JSON request bodies
+app.use(express.json({ limit: "5mb" })); // photos arrive as base64 text
 app.use(cors()); // allow requests from the React Native app
 
 // ── In-memory data store ────────────────────────────────
@@ -110,7 +110,7 @@ app.get("/students", (req, res) => {
 
 // POST /students — add a new student
 app.post("/students", (req, res) => {
-  const { name, studentId, department, bio, skills } = req.body;
+  const { name, studentId, department, bio, skills, avatarUrl, location } = req.body;
 
   if (!name || !studentId || !department) {
     return res
@@ -126,7 +126,8 @@ app.post("/students", (req, res) => {
     department,
     bio: bio ?? "",
     skills: skills ?? [],
-    avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
+    avatarUrl: avatarUrl ?? `https://i.pravatar.cc/150?u=${id}`,
+    location: location ?? "",
   };
 
   students.unshift(newStudent); // prepend so it appears at top

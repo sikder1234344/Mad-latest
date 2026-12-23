@@ -8,6 +8,7 @@ import { api } from "../services/api";
 import { showAlert } from "../services/alert";
 import { Student } from "../data/students";
 import FormField from "./form-field";
+import PhotoCapture from "./photo-capture";
 
 // Shape of the form's own state — note skillsText is a single
 // string here; it gets split into an array only on submit.
@@ -72,6 +73,8 @@ export default function AddStudentForm() {
         bio: "",
         skillsText: "",
     });
+
+    const [photo, setPhoto] = useState<string | null>(null);
 
     // Separate state — unrelated to form field values
     const [errors, setErrors] = useState<FormErrors>({});
@@ -146,6 +149,7 @@ export default function AddStudentForm() {
                 .split(",")
                 .map((s) => s.trim())
                 .filter((s) => s.length > 0),
+            avatarUrl: photo ?? undefined, // undefined: the server picks a default avatar
         })
             .then(({ data }) => {
                 if (cancelled) return;
@@ -172,6 +176,8 @@ export default function AddStudentForm() {
         <ScrollView style={styles.container}>
             <Text style={styles.heading}>Join the Directory</Text>
             <Text style={styles.subheading}>Fill in your details below to add yourself to StudentDirectory.</Text>
+
+            <PhotoCapture value={photo} onChange={setPhoto} />
 
             <FormField
                 label="Full Name"

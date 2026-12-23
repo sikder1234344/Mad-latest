@@ -2,7 +2,9 @@
 
 A searchable, scrollable list of student profile cards with a tappable detail view an "Add Student" form with live validation, global state with `useReducer` and `useContext`, a Statistics tab built with advanced hooks, persistence with AsyncStorage, a local Express REST API, built with **React Native**, **Expo**, and **TypeScript**.
 
-**This branch is the starting point for the Week 9 lab (Device APIs: camera and location).** It contains the finished Week 8 code, without the graded Week 8 Lab Task. `expo-camera`, `expo-location`, the photo and location components, and the server changes for them do not exist yet: you add them in the lab.
+**Week 9 (Device APIs) is complete**, including the three lab tasks: profile photo from camera or library with an Open Settings button, location from GPS, QR Student ID scanning, and Open in Maps.
+
+Setup: run `npm install` and `node index.js` in `server/`, then `npm install` and `npx expo start --tunnel` in the project root. On a phone, set your computer's IP address in `services/api.ts`.
 
 This is the Week 6 project for _Mobile Application Development with React Native & Expo_ at the Department of Computer Science, Faculty of Science and Technology, American International University-Bangladesh (AIUB). It extends the Week 5 StudentDirectory and follows the Week 6 lab manual, "Advanced Hooks — Extending StudentDirectory with a Statistics Screen".
 

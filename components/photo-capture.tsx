@@ -82,7 +82,7 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
             // base64: true gives us the image as text, so it can travel
             // inside the JSON body of the POST request.
             // A low quality keeps the upload small.
-            const photo = await cameraRef.current.takePictureAsync({ quality: 0.2, base64: true });
+            const photo = await cameraRef.current.takePictureAsync({ quality: 0.2, base64: true, imageType: "jpg" });
             if (photo?.base64) {
                 // On web, base64 is already a full data URI; on phones it is not
                 onChange(photo.base64.startsWith("data:") ? photo.base64 : `data:image/jpeg;base64,${photo.base64}`);

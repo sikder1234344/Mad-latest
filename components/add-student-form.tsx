@@ -2,7 +2,8 @@
 
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useScan } from "../context/scan-context";
 import { useStudents } from "../context/students-context";
 import { api } from "../services/api";
 import { showAlert } from "../services/alert";
@@ -100,6 +101,15 @@ export default function AddStudentForm() {
         setTouched((prev) => ({ ...prev, [field]: true }));
     };
 
+    // Fill the Student ID when the scanner hands back a value
+    const { scannedId, setScannedId } = useScan();
+    useEffect(() => {
+        if (!scannedId) return;
+        updateField("studentId", scannedId);
+        markTouched("studentId");
+        setScannedId(null);
+    }, [scannedId, setScannedId]);
+
     // A field's error is only visible if the user has touched that
     // field, OR has attempted to submit the form.
     const getFieldError = (field: keyof FormErrors) => {
@@ -191,15 +201,22 @@ export default function AddStudentForm() {
                 error={getFieldError("name")}
             />
 
-            <FormField
-                label="Student ID"
-                value={formData.studentId}
-                onChangeText={(text) => updateField("studentId", text)}
-                onBlur={() => markTouched("studentId")}
-                placeholder="e.g. 22-12345-1"
-                autoCapitalize="none"
-                error={getFieldError("studentId")}
-            />
+            <View style={styles.idRow}>
+                <View style={styles.idField}>
+                <FormField
+                    label="Student ID"
+                    value={formData.studentId}
+                    onChangeText={(text) => updateField("studentId", text)}
+                    onBlur={() => markTouched("studentId")}
+                    placeholder="e.g. 22-12345-1"
+                    autoCapitalize="none"
+                    error={getFieldError("studentId")}
+                />
+                </View>
+                <Pressable style={styles.scanButton} onPress={() => router.push("/scan-id")}>
+                    <Text style={styles.buttonText}>Scan ID</Text>
+                </Pressable>
+            </View>
 
             <FormField
                 label="Department"
@@ -250,6 +267,9 @@ const styles = StyleSheet.create({
         marginTop: 8,
         marginBottom: 32,
     },
+    idRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+    idField: { flex: 1 },
+    scanButton: { backgroundColor: "#0D9488", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, marginTop: 23 },
     buttonDisabled: {
         backgroundColor: "#CBD5E1",
     },

@@ -48,6 +48,7 @@ export default function StudentDetail({ student }: StudentDetailProps) {
             {/* Header row: name + department */}
             <Text style={styles.name}>{student.name}</Text>
             <Text style={styles.department}>{student.department}</Text>
+            {student.location ? <Text style={styles.location}>📍 {student.location}</Text> : null}
             <Text style={styles.idBadge}>ID: {student.studentId}</Text>
 
             <View style={styles.divider} />
@@ -97,6 +98,7 @@ const styles = StyleSheet.create({
         color: "#0D9488",
         marginBottom: 6,
     },
+    location: { fontSize: 13, color: "#64748B", marginTop: 4 },
     idBadge: {
         fontSize: 11,
         color: "#0D9488",
